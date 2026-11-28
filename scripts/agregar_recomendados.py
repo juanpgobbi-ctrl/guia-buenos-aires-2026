@@ -14,7 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lib.extras import RECOMENDADOS, lugar_recomendado  # noqa: E402
+from lib.experiencias import EXPERIENCIAS  # noqa: E402
+from lib.extras import ARTE_URBANO, RECOMENDADOS, TANGO, lugar_recomendado  # noqa: E402
 from lib.textutil import slug  # noqa: E402
 
 DATA = ROOT / "site" / "data.json"
@@ -49,9 +50,10 @@ def cerca(lat, lon, rutas):
 
 def main() -> int:
     d = json.loads(DATA.read_text(encoding="utf-8"))
-    ids = {slug(ex["nombre"]) for ex in RECOMENDADOS}
+    TODOS = [*RECOMENDADOS, *TANGO, *ARTE_URBANO]
+    ids = {slug(ex["nombre"]) for ex in TODOS}
     d["lugares"] = [l for l in d["lugares"] if l["id"] not in ids]
-    for ex in RECOMENDADOS:
+    for ex in TODOS:
         lid = slug(ex["nombre"])
         l = lugar_recomendado(ex, lid)
         b = cerca(l["lat"], l["lon"], d["rutas"])
@@ -59,6 +61,10 @@ def main() -> int:
             l["relaciones"].append({"ruta": b[0], "tipo": "cerca", "n": None, "dist_m": int(round(b[1] / 10.0) * 10) or 10, "rol": None})
         d["lugares"].append(l)
         print(lid, "->", l["relaciones"] or "sin ruta cercana (<= 400 m)")
+    # solo estas experiencias: el resto (p. ej. escapadas-campo) se arma en build_data con lugares calculados
+    nuevas = {e["id"]: e for e in EXPERIENCIAS if e["id"] in ("tango-semana", "arte-urbano")}
+    d["experiencias"] = [e for e in d["experiencias"] if e["id"] not in nuevas]
+    d["experiencias"][2:2] = list(nuevas.values())  # después de los dos tango existentes
     d["lugares"].sort(key=lambda l: l["id"])
     DATA.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0

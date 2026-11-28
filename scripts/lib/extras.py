@@ -154,11 +154,57 @@ def lugar_recomendado(ex: dict, lid: str) -> dict:
         "id": lid, "nombre": ex["nombre"], "categoria": ex["categoria"], "tipo_texto": ex["tipo"],
         "direccion": ex["direccion"], "barrio": ex["barrio"], "zona": "caba",
         "lat": round(ex["lat"], 5), "lon": round(ex["lon"], 5), "coord_aproximada": bool(ex.get("coord_aproximada")),
-        "origen": "lista-mia", "por_que_en_mi_lista": ex["por_que"],
+        "origen": ex.get("origen", "lista-mia"), "por_que_en_mi_lista": ex.get("por_que"),
         "dato_curioso": {"texto": d["texto"], "fuentes": d["fuentes"], "estado": "fuente_citada"},
         "horarios": {"estado": "sin_verificar", "texto": ex["horarios"],
                      "fuente": "Fuente citada arriba (sin verificar con el local)" if ex["horarios"] else None},
         "rating": None, "mejor_sucursal": False, "sin_confirmar": bool(ex.get("sin_confirmar")), "notas": None,
-        "fuentes": [{"etiqueta": "Mi lista guardada (planilla)", "url": None, "tipo": "lista"}, *d["fuentes"]],
+        "fuentes": ([{"etiqueta": "Mi lista guardada (planilla)", "url": None, "tipo": "lista"}] if ex.get("origen", "lista-mia") == "lista-mia" else [])
+                   + list(d["fuentes"]),
         "relaciones": [],
     }
+
+
+# ---------------------------------------------------------------------------
+# Tango, milongas y arte urbano (nov 2026), desde resultados de búsqueda sobre turismo.buenosaires.gob.ar.
+# OJO: son resúmenes de buscador, no las páginas leídas completas. Días y horarios: sin verificar.
+# ---------------------------------------------------------------------------
+_TURISMO = "https://turismo.buenosaires.gob.ar"
+_MILONGAS_SRC = _f("Turismo Ciudad, Semana de las Milongas y guía de milongas", _TURISMO + "/es/article/semana-de-las-milongas-0", "oficial")
+_RUTA_TANGUERA = _f("Turismo Ciudad, Circuito Ruta Tanguera", _TURISMO + "/es/circuito-ruta-tanguera", "oficial")
+
+
+def _tango(nombre, tipo, direccion, barrio, lat, lon, texto, horarios, fuentes=None, aprox=False):
+    return {"nombre": nombre, "categoria": "otro", "tipo": tipo, "direccion": direccion, "barrio": barrio,
+            "lat": lat, "lon": lon, "coord_aproximada": aprox, "origen": "busqueda-propia", "por_que": None,
+            "dato": {"texto": texto, "fuentes": fuentes or [_MILONGAS_SRC]}, "horarios": horarios}
+
+
+TANGO = [
+    _tango("El Beso (milonga)", "Milonga", "Riobamba 416, CABA", "Balvanera", -34.60421, -58.39401,
+           "Milonga con reserva previa y entrada paga, según la guía oficial.", "Lun a vie 13-2 h; sáb y dom 15-4 h (según una edición de la guía)"),
+    _tango("Club Gricel (Café de los Angelitos)", "Milonga y show de tango", "Av. Rivadavia 2100, CABA", "Balvanera", -34.60960, -58.39615,
+           "Milonga en el Café de los Angelitos con clases antes. El café también ofrece show de tango todos los días con reserva previa.",
+           "Milonga: lun 18 h y vie 21 h (clases 19:30). Show: 21:45 todos los días, con reserva"),
+    _tango("Villa Malcom (milonga)", "Milonga y clases", "Av. Córdoba 5064, CABA", "Villa Crespo", -34.59121, -58.43518,
+           "Clases de tango y milonga casi todas las noches, según la guía oficial. Queda en Villa Crespo, cerca de la Ruta A.",
+           "Casi todas las noches (sin verificar)"),
+    _tango("La Viruta (milonga)", "Milonga", "Armenia 1366, CABA", "Palermo", -34.59150, -58.43093,
+           "Milonga en Palermo. Queda a pocas cuadras de Plaza Serrano.", "Mié, vie, sáb y dom (sin verificar)"),
+    _tango("El Marabú (milonga)", "Milonga", "Maipú 365, CABA", "San Nicolás", -34.60389, -58.37658,
+           "Milonga todos los días a la noche, excepto el jueves, según la guía oficial.", "Todas las noches menos jueves (sin verificar)"),
+    _tango("Sin Gomina (milonga)", "Milonga", "Salcedo 3942, CABA", "Boedo", -34.63471, -58.41982,
+           "Milonga de los viernes a la noche en Boedo.", "Viernes noche (sin verificar)"),
+    _tango("Esquina Homero Manzi (show)", "Show de tango", "Av. San Juan 3601, CABA", "Boedo", -34.62528, -58.41641,
+           "Show de tango todas las noches, según la guía oficial.", "Todas las noches (sin verificar); confirmar y reservar",
+           [_MILONGAS_SRC, _RUTA_TANGUERA]),
+]
+
+ARTE_URBANO = [
+    {"nombre": "Pasaje Lanín (murales)", "categoria": "otro", "tipo": "Pasaje con murales", "direccion": "Pasaje Lanín, CABA",
+     "barrio": "Barracas", "lat": -34.63997, "lon": -58.38003, "coord_aproximada": True, "origen": "busqueda-propia", "por_que": None,
+     "dato": {"texto": "Pasaje de Barracas con unos 40 frentes intervenidos por el artista Marino Santa María, según el sitio de Turismo. "
+                       "Coordenada aproximada (punto sobre la calle).",
+              "fuentes": [_f("Turismo Ciudad, arte urbano: grafitis y murales", _TURISMO + "/es/article/arte-urbano-grafitis-y-murales", "oficial")]},
+     "horarios": None},
+]

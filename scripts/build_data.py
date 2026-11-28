@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from lib import categorize, docparse, kml as kmllib  # noqa: E402
 from lib.experiencias import CATEGORIAS as EXP_CATS, EXPERIENCIAS  # noqa: E402
-from lib.extras import HELADERIAS, RECOMENDADOS, lugar_recomendado  # noqa: E402
+from lib.extras import ARTE_URBANO, HELADERIAS, RECOMENDADOS, TANGO, lugar_recomendado  # noqa: E402
 from lib.privacy import haversine_m, load_denylist, scrub  # noqa: E402
 from lib.textutil import norm, num_es, slug  # noqa: E402
 
@@ -371,9 +371,11 @@ def main() -> int:
             add_rel(ex["id"], best[0], "cerca", dist=int(round(best[1] / 10.0) * 10))
 
     # ---------- recomendaciones nuevas: la planilla trae nombre y coordenadas; acá se suman los datos con fuente
-    for ex in RECOMENDADOS:
+    for ex in [*RECOMENDADOS, *TANGO, *ARTE_URBANO]:
         lid = slug(ex["nombre"])
-        if lid not in lugares:
+        if lid not in lugares and ex.get("origen") == "busqueda-propia":
+            lugares[lid] = {}  # lugar nuevo (tango/arte urbano): no viene de la planilla
+        elif lid not in lugares:
             print(f"AVISO: {ex['nombre']} no está en la planilla; agregarlo a lista_restaurantes.csv")
             continue
         lugares[lid] = lugar_recomendado(ex, lid)

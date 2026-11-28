@@ -45,6 +45,44 @@ EXPERIENCIAS = [
         "nota": "Horarios de shows y días de milonga: sin verificar.",
     },
     {
+        "id": "tango-semana",
+        "titulo": "Tango entre semana: milongas y shows",
+        "categoria": "noche",
+        "resumen": "Milongas para mirar o bailar y shows de tango en noches de semana: El Beso, Club Gricel, Villa Malcom, La Viruta, El Marabú, "
+                   "Sin Gomina, La Catedral y Esquina Homero Manzi. Algunas milongas dan clases antes, algunas a la gorra.",
+        "duracion_texto": "Variable",
+        "duracion_min": 120,
+        "reserva": "sin_verificar",
+        "se_acopla": ["A", "F"],
+        "lugares": ["la-catedral-club-tango", "villa-malcom-milonga", "la-viruta-milonga", "el-beso-milonga",
+                    "club-gricel-cafe-de-los-angelitos", "el-marabu-milonga", "sin-gomina-milonga", "esquina-homero-manzi-show"],
+        "fuentes": [
+            {"etiqueta": "Turismo Ciudad, milongas", "url": "https://turismo.buenosaires.gob.ar/es/article/semana-de-las-milongas-0", "tipo": "oficial"},
+            {"etiqueta": "Turismo Ciudad, Circuito Ruta Tanguera", "url": "https://turismo.buenosaires.gob.ar/es/circuito-ruta-tanguera", "tipo": "oficial"},
+        ],
+        "estado": "sin_verificar",
+        "nota": "Días y horarios salen de resúmenes de búsqueda de ediciones distintas de la guía oficial: confirmar con cada lugar antes de ir.",
+    },
+    {
+        "id": "arte-urbano",
+        "titulo": "Arte urbano: grafitis y murales",
+        "categoria": "medio_dia",
+        "resumen": "Barrios con murales según Turismo: Colegiales (Mercado de las Pulgas), Plaza Cortázar en Palermo (pasajes Santa Rosa, Rusell y Soria), "
+                   "Pasaje Lanín en Barracas, el mural \"El Regreso de Quinquela\" (Lavadero y San Antonio, Barracas), La Boca (Av. Pedro de Mendoza) "
+                   "y el arte de las estaciones del subte (por ejemplo Lima, Línea A).",
+        "duracion_texto": "Variable",
+        "duracion_min": 90,
+        "reserva": "no",
+        "se_acopla": ["A", "D"],
+        "lugares": ["pasaje-lanin-murales"],
+        "fuentes": [
+            {"etiqueta": "Turismo Ciudad, arte urbano: grafitis y murales", "url": "https://turismo.buenosaires.gob.ar/es/article/arte-urbano-grafitis-y-murales", "tipo": "oficial"},
+            {"etiqueta": "Turismo Ciudad, murales de Colegiales", "url": "https://turismo.buenosaires.gob.ar/es/article/murales-de-colegiales", "tipo": "oficial"},
+        ],
+        "estado": "sin_verificar",
+        "nota": "Sin direcciones exactas para la mayoría de los murales: leídos desde resúmenes de búsqueda, no desde las páginas completas.",
+    },
+    {
         "id": "teatro-colon",
         "titulo": "Visita guiada al Teatro Colón",
         "categoria": "con_reserva",
